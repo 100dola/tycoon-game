@@ -1,8 +1,8 @@
-var ROBE_COLORS = ['#c9563c','#3c6ec9','#3fa065','#c9a13b','#8c4ac9','#c93c7e','#3bc0c9','#e8e3d5'];
+var ROBE_COLORS = ['#c9563c','#3c6ec9','#3fa065','#c9a13b','#8c4ac9','#c93c7e','#3bc0c9','#e8e3d5','#e67e22','#16a085'];
 var SKIN_TONES = ['#f2c89b','#d9a066','#b97a45','#8c5a2e'];
 var CUSTOMER_SPEED = 74;
 var MAX_CUSTOMERS = 26;
-var LINE_CAPACITY = 4;
+var LINE_CAPACITY = 5;
 
 function addPopup(x, y, text, color) {
     G.popups.push({ x: x, y: y, text: text, color: color, life: 1.4 });

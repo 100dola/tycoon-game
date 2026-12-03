@@ -13,7 +13,7 @@ function initRender(canvas) {
   })();
 
   var sandDots = [];
-  for (var i = 0; i < 260; i++) {
+  for (var i = 0; i < 380; i++) {
     sandDots.push({
       x: rng() * 924,
       y: rng() * 660,
@@ -87,6 +87,14 @@ function drawScene() {
     cx.fill();
   }
 
+  for (var gy = 0; gy < ROWS; gy++) {
+    for (var gx = 0; gx < COLS; gx++) {
+      if (isStreet(gx, gy) || inRect(gx, gy, PLAZA) || inRect(gx, gy, GARDEN)) continue;
+      cx.fillStyle = ((gx + gy) % 2 === 0) ? 'rgba(255,246,205,0.06)' : 'rgba(146,102,40,0.05)';
+      cx.fillRect(gx * TILE, gy * TILE, TILE, TILE);
+    }
+  }
+
   for (var ty = 0; ty < ROWS; ty++) {
     for (var tx = 0; tx < COLS; tx++) {
       if (isStreet(tx, ty)) {
@@ -156,6 +164,13 @@ function drawScene() {
     cx.stroke();
   }
 
+  drawFlowerPot(318, 366);
+  drawFlowerPot(470, 366);
+  drawFlowerPot(318, 470);
+  drawFlowerPot(470, 470);
+  drawBench(360, 452);
+  drawBench(404, 452);
+
   var gd = GARDEN;
   var gdx = gd.x * TILE, gdy = gd.y * TILE, gdw = gd.w * TILE, gdh = gd.h * TILE;
   cx.fillStyle = '#7d9b4e';
@@ -165,7 +180,7 @@ function drawScene() {
   cx.strokeRect(gdx + 2, gdy + 2, gdw - 4, gdh - 4);
 
   var flowerColors = ['#e56b9a','#f2d13c','#ffffff','#e8833a'];
-  for (var i = 0; i < 18; i++) {
+  for (var i = 0; i < 26; i++) {
     var hx = (i * 31 + 17) % 40;
     var fx_ = gdx + 10 + (hx % 12) * (gdw - 20) / 12;
     var fy_ = gdy + 10 + ((hx * 3) % 15) * (gdh - 20) / 15;
@@ -191,6 +206,10 @@ function drawScene() {
   for (var i = 0; i < G.plots.length; i++) {
     drawPlot(G.plots[i]);
   }
+
+  drawBunting(14, 320, 258, 320, 9);
+  drawBunting(666, 320, 910, 320, 9);
+  drawBunting(316, 150, 476, 150, 6);
 
   var customers = G.customers.slice().sort(function(a, b) { return a.y - b.y; });
   for (var i = 0; i < customers.length; i++) {
@@ -296,20 +315,31 @@ function drawPlot(plot) {
   cx.fillRect(px, py, pw, ph);
 
   if (!plot.unlocked) {
-    cx.fillStyle = 'rgba(70,55,40,0.35)';
+    cx.fillStyle = 'rgba(70,55,40,0.16)';
     cx.fillRect(px, py, pw, ph);
     cx.setLineDash([6, 5]);
     cx.strokeStyle = '#6b4a2a';
     cx.lineWidth = 2;
     cx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
     cx.setLineDash([]);
-    var sx = px + pw / 2, sy = py + ph / 2;
-    drawRoundRect(sx - 60, sy - 17, 120, 34, 6, '#6b4a2a', null);
-    cx.font = 'bold 15px Georgia';
+    var kind = plot.index % 3;
+    if (kind === 0) {
+      drawTent(px + pw / 2, py + ph - 14, '#e0522e');
+      drawCrates(px + pw - 40, py + ph - 10);
+    } else if (kind === 1) {
+      drawRugStack(px + 52, py + ph - 16);
+      drawBarrels(px + pw - 44, py + ph - 12);
+    } else {
+      drawBarrels(px + 48, py + ph - 12);
+      drawTent(px + pw / 2 + 28, py + ph - 14, '#2e8b6e');
+    }
+    var sx = px + pw / 2;
+    drawRoundRect(sx - 50, py + 10, 100, 26, 6, '#6b4a2a', null);
+    cx.font = 'bold 13px Georgia';
     cx.textAlign = 'center';
     cx.textBaseline = 'middle';
     cx.fillStyle = '#ffd98a';
-    cx.fillText('🔒 $' + plot.unlockCost, sx, sy);
+    cx.fillText('🔒 $' + plot.unlockCost, sx, py + 23);
     return;
   }
 
@@ -388,6 +418,30 @@ function drawBuilding(plot) {
   cx.fillRect(bx + bw - 22, wy, 14, 14);
   cx.strokeRect(bx + bw - 22, wy, 14, 14);
 
+  cx.fillStyle = def.awning;
+  cx.globalAlpha = 0.85;
+  cx.fillRect(bx + 6, by + 28, bw - 12, 4);
+  cx.globalAlpha = 1;
+
+  for (var li = 0; li < 2; li++) {
+    var lx = li === 0 ? doorX - 14 : doorX + 34;
+    cx.beginPath();
+    cx.arc(lx, doorY + 8, 6, 0, Math.PI * 2);
+    cx.fillStyle = 'rgba(255,190,60,0.30)';
+    cx.fill();
+    cx.beginPath();
+    cx.arc(lx, doorY + 8, 3, 0, Math.PI * 2);
+    cx.fillStyle = '#ffcf5c';
+    cx.fill();
+  }
+
+  if (plot.index % 2 === 0) {
+    drawFlowerPot(bx + 14, by + bh - 20);
+    drawFlowerPot(bx + 32, by + bh - 18);
+  } else {
+    drawCrates(bx + bw - 18, by + bh - 10);
+  }
+
   if (plot.building.serving) {
     var frac = 1 - plot.building.serveTimer / def.service;
     cx.beginPath();
@@ -450,5 +504,139 @@ function drawCustomer(c) {
     cx.arc(c.x + 10, c.y - 16, 3, 0, Math.PI * 2);
     cx.fillStyle = 'rgba(255,217,74,' + alpha + ')';
     cx.fill();
+  }
+}
+
+function drawBunting(x1, y1, x2, y2, n) {
+  var cols = ['#e0522e','#f0a832','#2e8b6e','#8e44ad','#3c6ec9','#e56b9a'];
+  var midY = Math.max(y1, y2) + 16;
+  cx.strokeStyle = 'rgba(74,50,32,0.55)';
+  cx.lineWidth = 1.5;
+  cx.beginPath();
+  cx.moveTo(x1, y1);
+  cx.quadraticCurveTo((x1 + x2) / 2, midY, x2, y2);
+  cx.stroke();
+  for (var i = 0; i < n; i++) {
+    var t = (i + 0.5) / n;
+    var mx = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * ((x1 + x2) / 2) + t * t * x2;
+    var my = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * midY + t * t * y2;
+    cx.beginPath();
+    cx.moveTo(mx - 6, my);
+    cx.lineTo(mx + 6, my);
+    cx.lineTo(mx, my + 13);
+    cx.closePath();
+    cx.fillStyle = cols[i % cols.length];
+    cx.fill();
+  }
+}
+
+function drawFlowerPot(x, y) {
+  cx.beginPath();
+  cx.arc(x, y - 6, 8, 0, Math.PI * 2);
+  cx.fillStyle = '#4e7d32';
+  cx.fill();
+  cx.beginPath();
+  cx.arc(x - 4, y - 10, 2, 0, Math.PI * 2);
+  cx.fillStyle = '#e56b9a';
+  cx.fill();
+  cx.beginPath();
+  cx.arc(x + 4, y - 8, 2, 0, Math.PI * 2);
+  cx.fillStyle = '#f2d13c';
+  cx.fill();
+  cx.fillStyle = '#b5651d';
+  cx.fillRect(x - 6, y, 12, 9);
+}
+
+function drawBench(x, y) {
+  cx.fillStyle = '#6e4a22';
+  cx.fillRect(x + 3, y + 8, 4, 5);
+  cx.fillRect(x + 29, y + 8, 4, 5);
+  cx.fillStyle = '#8a5a2b';
+  cx.fillRect(x, y, 36, 7);
+  cx.fillStyle = 'rgba(0,0,0,0.2)';
+  cx.fillRect(x, y + 3, 36, 1.5);
+}
+
+function drawCrate(x, y, s) {
+  cx.fillStyle = '#a4713a';
+  cx.fillRect(x, y, s, s);
+  cx.strokeStyle = '#6e4a22';
+  cx.lineWidth = 2;
+  cx.strokeRect(x + 1, y + 1, s - 2, s - 2);
+  cx.beginPath();
+  cx.moveTo(x + 2, y + 2);
+  cx.lineTo(x + s - 2, y + s - 2);
+  cx.moveTo(x + s - 2, y + 2);
+  cx.lineTo(x + 2, y + s - 2);
+  cx.lineWidth = 1.5;
+  cx.stroke();
+}
+
+function drawCrates(x, y) {
+  drawCrate(x - 24, y - 20, 20);
+  drawCrate(x - 24, y - 40, 20);
+  drawCrate(x, y - 18, 18);
+}
+
+function drawBarrel(x, y) {
+  drawRoundRect(x, y, 18, 24, 5, '#8a5a2b', null);
+  cx.fillStyle = '#5d3c1c';
+  cx.fillRect(x, y + 5, 18, 3);
+  cx.fillRect(x, y + 16, 18, 3);
+}
+
+function drawBarrels(x, y) {
+  drawBarrel(x - 20, y - 24);
+  drawBarrel(x + 2, y - 24);
+  drawBarrel(x - 9, y - 46);
+}
+
+function drawTent(cx0, baseY, color) {
+  cx.beginPath();
+  cx.ellipse(cx0, baseY + 4, 46, 7, 0, 0, Math.PI * 2);
+  cx.fillStyle = 'rgba(0,0,0,0.15)';
+  cx.fill();
+  cx.fillStyle = '#f4e3bc';
+  cx.fillRect(cx0 - 34, baseY - 24, 68, 24);
+  cx.fillStyle = '#4a3220';
+  cx.fillRect(cx0 - 5, baseY - 24, 10, 24);
+  cx.save();
+  cx.beginPath();
+  cx.moveTo(cx0 - 44, baseY - 24);
+  cx.lineTo(cx0 + 44, baseY - 24);
+  cx.lineTo(cx0, baseY - 58);
+  cx.closePath();
+  cx.clip();
+  for (var i = 0; i < 6; i++) {
+    cx.fillStyle = (i % 2 === 0) ? color : '#fff6dd';
+    cx.fillRect(cx0 - 44 + i * 15, baseY - 58, 15, 36);
+  }
+  cx.restore();
+  cx.beginPath();
+  cx.moveTo(cx0 - 44, baseY - 24);
+  cx.lineTo(cx0 + 44, baseY - 24);
+  cx.lineTo(cx0, baseY - 58);
+  cx.closePath();
+  cx.strokeStyle = 'rgba(74,50,32,0.6)';
+  cx.lineWidth = 1.5;
+  cx.stroke();
+  cx.beginPath();
+  cx.arc(cx0, baseY - 61, 3, 0, Math.PI * 2);
+  cx.fillStyle = '#c9973f';
+  cx.fill();
+}
+
+function drawRugStack(x, y) {
+  var cols = ['#8e44ad', '#c0392b', '#f0a832'];
+  for (var i = 0; i < 3; i++) {
+    drawRoundRect(x - 30, y - 8 - i * 9, 60, 8, 3, cols[i], null);
+  }
+  cx.strokeStyle = 'rgba(255,246,221,0.8)';
+  cx.lineWidth = 1;
+  for (var f = 0; f < 5; f++) {
+    cx.beginPath();
+    cx.moveTo(x - 24 + f * 12, y);
+    cx.lineTo(x - 24 + f * 12, y + 4);
+    cx.stroke();
   }
 }

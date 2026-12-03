@@ -37,9 +37,9 @@ function renderStaffPanel() {
     servedTotal += b.servedToday;
     rows.push(
       '<div class="staff-row">' +
-        '<span class="sr-name">' + def.icon + ' ' + def.name + '</span><br>' +
-        '🧑 ' + def.staffName + (def.staff > 1 ? ' ×' + def.staff : '') +
-        ' · 👥 ' + b.servedToday + ' served · 💵 ' + fmtMoney(b.revenueToday) +
+        '<span class="sr-name">' + def.icon + ' ' + def.name + '</span>' +
+        ' · 🧑 ' + def.staffName + (def.staff > 1 ? ' ×' + def.staff : '') +
+        ' · 👥 ' + b.servedToday + ' · 💵 ' + fmtMoney(b.revenueToday) +
       '</div>'
     );
   }

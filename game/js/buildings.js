@@ -9,9 +9,9 @@ var BUILDINGS = {
     service: 4,
     staff: 1,
     staffName: 'Tea master',
-    wall: '#e8d3a2',
-    roof: '#b5651d',
-    awning: '#e0a458',
+    wall: '#efdcb0',
+    roof: '#9c5a24',
+    awning: '#2e8b6e',
     blurb: 'Mint tea & quiet corners'
   },
   spice: {
@@ -24,9 +24,9 @@ var BUILDINGS = {
     service: 3,
     staff: 1,
     staffName: 'Spice merchant',
-    wall: '#f0dfba',
-    roof: '#a03d2d',
-    awning: '#d96c4f',
+    wall: '#f4e3bc',
+    roof: '#8f2f23',
+    awning: '#e0522e',
     blurb: 'Saffron, cumin & chilli'
   },
   bakery: {
@@ -39,9 +39,9 @@ var BUILDINGS = {
     service: 5,
     staff: 1,
     staffName: 'Baker',
-    wall: '#eed9ae',
-    roof: '#8a5a2b',
-    awning: '#d9a05b',
+    wall: '#f0dcae',
+    roof: '#7a4a21',
+    awning: '#f0a832',
     blurb: 'Hot msemen & honey bread'
   },
   carpet: {
@@ -54,9 +54,9 @@ var BUILDINGS = {
     service: 7,
     staff: 1,
     staffName: 'Weaver',
-    wall: '#e6cfa5',
-    roof: '#5d4126',
-    awning: '#7a4a8c',
+    wall: '#ecd9b8',
+    roof: '#4a2f1d',
+    awning: '#8e44ad',
     blurb: 'Hand-woven Berber rugs'
   },
   inn: {
@@ -69,9 +69,9 @@ var BUILDINGS = {
     service: 8,
     staff: 2,
     staffName: 'Innkeeper',
-    wall: '#f2e3bb',
-    roof: '#374f7a',
-    awning: '#4a6fa5',
+    wall: '#f6e8c2',
+    roof: '#2f4a73',
+    awning: '#c0392b',
     blurb: 'Rooms for weary caravans'
   }
 };

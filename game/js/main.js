@@ -119,27 +119,39 @@ function applyScene(params) {
   if (shot === 'market') {
     forceBuild(0, 'tea');
     forceBuild(1, 'spice');
+    forceBuild(2, 'carpet');
     forceBuild(3, 'bakery');
     forceBuild(4, 'carpet');
+    forceBuild(5, 'bakery');
     forceBuild(6, 'inn');
+    forceBuild(7, 'spice');
     forceBuild(8, 'tea');
-    G.money = 486;
-    G.day = 3;
-    G.reputation = 4.2;
+    G.money = 640;
+    G.day = 4;
+    G.reputation = 4.6;
     G.screen = 'play';
-    fastForward(params.ff > 0 ? params.ff : 55);
-    if (G.customers.length < 10) sprinkleCustomers(10 - G.customers.length);
-    G.tod = 62;
+    fastForward(params.ff > 0 ? params.ff : 70);
+    if (G.customers.length < 20) sprinkleCustomers(20 - G.customers.length);
+    var doors = [4, 6, 1];
+    for (var di = 0; di < doors.length; di++) {
+      var dp = G.plots[doors[di]];
+      var qt = queueTileForPlot(dp);
+      var ctr = tileCenter(qt.x, qt.y);
+      addPopup(ctr.x, ctr.y - 18, '+$' + BUILDINGS[dp.building.type].price, '#8ee06a');
+      G.popups[G.popups.length - 1].life = 1.15 + di * 0.3;
+    }
+    G.tod = 68;
   } else if (shot === 'build') {
     forceBuild(0, 'tea');
     forceBuild(3, 'spice');
+    forceBuild(6, 'inn');
     G.plots[4].unlocked = true;
-    G.money = 350;
+    G.money = 380;
     G.day = 2;
     G.reputation = 3.6;
     G.selectedPlot = 4;
     G.screen = 'play';
-    sprinkleCustomers(6);
+    sprinkleCustomers(8);
     fastForward(params.ff);
     G.tod = 40;
   } else if (shot === 'profit') {
@@ -148,7 +160,8 @@ function applyScene(params) {
     forceBuild(3, 'bakery');
     forceBuild(4, 'carpet');
     forceBuild(6, 'inn');
-    G.money = 520;
+    forceBuild(8, 'tea');
+    G.money = 560;
     G.day = 2;
     G.reputation = 4.0;
     G.screen = 'play';
@@ -158,8 +171,10 @@ function applyScene(params) {
     forceBuild(1, 'spice');
     forceBuild(3, 'bakery');
     forceBuild(4, 'carpet');
+    forceBuild(2, 'carpet');
+    forceBuild(6, 'inn');
     G.screen = 'title';
-    sprinkleCustomers(9);
+    sprinkleCustomers(12);
     G.tod = 45;
     showTitleScreen();
   }
