@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, height=800">
+  <title>Medina Market Tycoon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <span id="hud-title">🏺 Medina Market Tycoon</span>
+      <div class="hud-stats">
+        <span class="chip" id="hud-money">💰 500</span>
+        <span class="chip" id="hud-day">📅 Day 1</span>
+        <span class="chip" id="hud-clock">🕐 06:00</span>
+        <span class="chip" id="hud-rep">⭐ 0</span>
+        <span class="chip" id="hud-served">👥 0</span>
+      </div>
+      <div class="hud-buttons">
+        <button id="btn-pause">⏸ Pause</button>
+        <button id="btn-speed1" class="speed active">1×</button>
+        <button id="btn-speed2" class="speed">2×</button>
+        <button id="btn-speed4" class="speed">4×</button>
+      </div>
+    </header>
+
+    <main id="content">
+      <div id="stage">
+        <canvas id="game" width="924" height="660"></canvas>
+      </div>
+      <aside id="side">
+        <section class="panel" id="build-panel">
+          <h2 id="build-title">🏗️ Build</h2>
+          <div id="build-content"></div>
+        </section>
+        <section class="panel" id="staff-panel">
+          <h2>🧑‍🍳 Shops &amp; Staff</h2>
+          <div id="staff-list"></div>
+          <div id="staff-totals"></div>
+        </section>
+        <p id="hint">Click a plot to choose a building. Customers queue and pay at your shops — short queues grow your ⭐ reputation. At dusk the profit report arrives.</p>
+      </aside>
+    </main>
+
+    <div id="title-screen">
+      <div class="title-card">
+        <div class="title-art">🕌 🏺 🍵 🌶️ 🍞 🧶 🛏️ 🌴</div>
+        <h1>Medina Market Tycoon</h1>
+        <p class="tagline">Raise tea houses, spice stalls and a grand inn around the fountain plaza. Serve the crowds streaming through the gates, keep them happy, and end every day richer than the last.</p>
+        <button id="btn-start">▶ Open the Market</button>
+        <p class="howto">🖱️ Click a plot, pick a building, and watch customers queue and pay. Every building earns per guest and costs upkeep at dusk.</p>
+      </div>
+    </div>
+
+    <div id="profit-screen" class="hidden">
+      <div class="profit-card">
+        <h1 id="profit-title">📊 Profit Report</h1>
+        <table id="profit-table">
+          <thead>
+            <tr>
+              <th>Building</th>
+              <th>Guests</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="profit-rows"></tbody>
+        </table>
+        <div id="profit-summary"></div>
+        <button id="btn-next-day">☀️ Start Next Day</button>
+      </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+
+    <script src="js/state.js"></script>
+    <script src="js/buildings.js"></script>
+    <script src="js/customers.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+  </div>
+</body>
+</html>
