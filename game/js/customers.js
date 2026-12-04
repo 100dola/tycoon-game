@@ -1,4 +1,4 @@
-var ROBE_COLORS = ['#c9563c','#3c6ec9','#3fa065','#c9a13b','#8c4ac9','#c93c7e','#3bc0c9','#e8e3d5','#e67e22','#16a085'];
+var ROBE_COLORS = ['#c9563c','#3c6ec9','#3fa065','#c9a13b','#8c4ac9','#c93c7e','#3bc0c9','#e8e3d5','#e67e22','#16a085','#264653','#9d0208','#606c38','#bc6c25'];
 var SKIN_TONES = ['#f2c89b','#d9a066','#b97a45','#8c5a2e'];
 var CUSTOMER_SPEED = 74;
 var MAX_CUSTOMERS = 26;

@@ -111,6 +111,67 @@ function drawScene() {
           cx.ellipse(px + ox, py + oy, 2, 1.2, 0, 0, Math.PI * 2);
           cx.fill();
         }
+
+        var hash = tx * 31 + ty * 17;
+        if (hash % 11 === 0) {
+          var skip = false;
+          for (var pi = 0; pi < G.plots.length; pi++) {
+            var p = G.plots[pi];
+            if (tx >= p.x - 1 && tx <= p.x + p.w && ty >= p.y - 1 && ty <= p.y + p.h) { skip = true; break; }
+          }
+          if (!skip && inRect(tx, ty, PLAZA)) skip = true;
+          if (!skip && inRect(tx, ty, GARDEN)) skip = true;
+          if (!skip) {
+            for (var gi = 0; gi < GATES.length; gi++) {
+              if (GATES[gi][0] === tx && GATES[gi][1] === ty) { skip = true; break; }
+            }
+          }
+          if (!skip && inRect(tx, ty, FOUNTAIN)) skip = true;
+
+          if (!skip) {
+            var kind = hash % 3;
+            if (kind === 0) {
+              var rugCols = ['#9d3b54', '#2e6e6a', '#b5651d'];
+              var rc = rugCols[(tx * 7 + ty * 13) % 3];
+              cx.fillStyle = rc;
+              cx.fillRect(px + 5, py + 16, 22, 13);
+              cx.strokeStyle = 'rgba(255,246,221,0.7)';
+              cx.lineWidth = 1;
+              cx.strokeRect(px + 7, py + 18, 18, 9);
+              cx.fillStyle = 'rgba(255,246,221,0.5)';
+              cx.fillRect(px + 5, py + 20, 22, 1.5);
+              cx.fillRect(px + 5, py + 24, 22, 1.5);
+            } else if (kind === 1) {
+              cx.fillStyle = '#d9b26a';
+              cx.beginPath();
+              cx.ellipse(px + 11, py + 24, 6, 4, 0, 0, Math.PI * 2);
+              cx.fill();
+              cx.fillStyle = '#a67c52';
+              cx.beginPath();
+              cx.ellipse(px + 21, py + 26, 5, 3.5, 0, 0, Math.PI * 2);
+              cx.fill();
+            } else {
+              cx.fillStyle = '#b5853f';
+              cx.beginPath();
+              cx.moveTo(px + 8, py + 18);
+              cx.lineTo(px + 24, py + 18);
+              cx.lineTo(px + 21, py + 29);
+              cx.lineTo(px + 11, py + 29);
+              cx.closePath();
+              cx.fill();
+              cx.strokeStyle = 'rgba(90,60,20,0.45)';
+              cx.lineWidth = 1;
+              cx.beginPath();
+              cx.moveTo(px + 10, py + 22);
+              cx.lineTo(px + 22, py + 22);
+              cx.stroke();
+              cx.beginPath();
+              cx.moveTo(px + 10, py + 25);
+              cx.lineTo(px + 22, py + 25);
+              cx.stroke();
+            }
+          }
+        }
       }
     }
   }
@@ -363,6 +424,27 @@ function drawPlot(plot) {
   drawBuilding(plot);
 }
 
+function drawWindow(x, y) {
+  cx.fillStyle = '#6b4a2a';
+  cx.fillRect(x, y, 16, 16);
+  cx.fillStyle = '#ffe9a8';
+  cx.fillRect(x + 2, y + 2, 12, 6);
+  cx.fillStyle = '#f0a832';
+  cx.fillRect(x + 2, y + 8, 12, 6);
+  cx.strokeStyle = '#6b4a2a';
+  cx.lineWidth = 1.5;
+  cx.beginPath();
+  cx.moveTo(x + 8, y + 2);
+  cx.lineTo(x + 8, y + 14);
+  cx.stroke();
+  cx.beginPath();
+  cx.moveTo(x + 2, y + 8);
+  cx.lineTo(x + 14, y + 8);
+  cx.stroke();
+  cx.fillStyle = '#8a5a2b';
+  cx.fillRect(x - 1, y + 16, 18, 3);
+}
+
 function drawBuilding(plot) {
   var def = BUILDINGS[plot.building.type];
   var px = plot.x * TILE, py = plot.y * TILE, pw = plot.w * TILE, ph = plot.h * TILE;
@@ -375,12 +457,39 @@ function drawBuilding(plot) {
 
   drawRoundRect(bx, by, bw, bh, 4, def.wall, null);
 
+  cx.strokeStyle = 'rgba(120,84,30,0.05)';
+  cx.lineWidth = 1;
+  for (var wx = bx + 8; wx < bx + bw - 8; wx += 14) {
+    cx.beginPath();
+    cx.moveTo(wx, by + 28);
+    cx.lineTo(wx, by + bh - 8);
+    cx.stroke();
+  }
+  cx.fillStyle = 'rgba(90,60,20,0.16)';
+  cx.fillRect(bx, by + bh - 6, bw, 6);
+
   drawRoundRect(bx - 3, by - 6, bw + 6, 26, 5, def.roof, null);
   cx.beginPath();
   cx.moveTo(bx - 3, by + 18);
   cx.lineTo(bx + bw + 3, by + 18);
   cx.strokeStyle = '#c9973f';
   cx.lineWidth = 1.5;
+  cx.stroke();
+
+  cx.strokeStyle = 'rgba(0,0,0,0.16)';
+  cx.lineWidth = 1;
+  cx.beginPath();
+  cx.moveTo(bx - 1, by + 4);
+  cx.lineTo(bx + bw + 1, by + 4);
+  cx.stroke();
+  cx.beginPath();
+  cx.moveTo(bx - 1, by + 12);
+  cx.lineTo(bx + bw + 1, by + 12);
+  cx.stroke();
+  cx.strokeStyle = 'rgba(255,255,255,0.22)';
+  cx.beginPath();
+  cx.moveTo(bx - 1, by - 4);
+  cx.lineTo(bx + bw + 1, by - 4);
   cx.stroke();
 
   var signW = Math.min(bw - 16, 150);
@@ -404,19 +513,35 @@ function drawBuilding(plot) {
     cx.fill();
   }
 
+  cx.fillStyle = 'rgba(0,0,0,0.10)';
+  cx.fillRect(awningX, awningY + 17, awningW, 4);
+
   var doorX = bx + bw / 2 - 10;
   var doorY = by + bh - 30;
+  cx.fillStyle = '#8a5a2b';
+  cx.fillRect(doorX - 2, doorY - 2, 24, 32);
   cx.fillStyle = '#4a3220';
   cx.fillRect(doorX, doorY, 20, 30);
+  cx.strokeStyle = 'rgba(255,255,255,0.09)';
+  cx.lineWidth = 1;
+  cx.beginPath();
+  cx.moveTo(doorX + 6, doorY + 3);
+  cx.lineTo(doorX + 6, doorY + 27);
+  cx.stroke();
+  cx.beginPath();
+  cx.moveTo(doorX + 13, doorY + 3);
+  cx.lineTo(doorX + 13, doorY + 27);
+  cx.stroke();
+  cx.beginPath();
+  cx.arc(doorX + 16, doorY + 16, 1.8, 0, Math.PI * 2);
+  cx.fillStyle = '#ffcf5c';
+  cx.fill();
+  cx.fillStyle = '#b09a7a';
+  cx.fillRect(doorX - 3, doorY + 30, 26, 4);
 
   var wy = by + bh - 38;
-  cx.fillStyle = '#ffd98a';
-  cx.fillRect(bx + 8, wy, 14, 14);
-  cx.strokeStyle = '#6b4a2a';
-  cx.lineWidth = 1.5;
-  cx.strokeRect(bx + 8, wy, 14, 14);
-  cx.fillRect(bx + bw - 22, wy, 14, 14);
-  cx.strokeRect(bx + bw - 22, wy, 14, 14);
+  drawWindow(bx + 7, wy);
+  drawWindow(bx + bw - 23, wy);
 
   cx.fillStyle = def.awning;
   cx.globalAlpha = 0.85;
@@ -442,6 +567,52 @@ function drawBuilding(plot) {
     drawCrates(bx + bw - 18, by + bh - 10);
   }
 
+  if (plot.building.type === 'bakery' || plot.building.type === 'inn') {
+    cx.fillStyle = '#8a5a2b';
+    cx.fillRect(bx + bw - 30, by - 15, 11, 11);
+    cx.fillStyle = '#6b4a2a';
+    cx.fillRect(bx + bw - 32, by - 17, 15, 4);
+    for (var k = 0; k < 3; k++) {
+      var sx = bx + bw - 24 + Math.sin(G.time * 0.9 + plot.index * 2 + k * 1.4) * 2;
+      var sy = by - 24 - k * 7;
+      var r = 2.5 + k * 1.3;
+      var alpha = 0.34 - 0.09 * k;
+      cx.beginPath();
+      cx.arc(sx, sy, r, 0, Math.PI * 2);
+      cx.fillStyle = 'rgba(240,240,240,' + alpha + ')';
+      cx.fill();
+    }
+  }
+
+  if (plot.building.type === 'carpet') {
+    drawRoundRect(doorX - 26, doorY + 6, 7, 24, 3, def.awning, null);
+    cx.fillStyle = '#fff6dd';
+    cx.fillRect(doorX - 26, doorY + 11, 7, 3);
+    cx.fillRect(doorX - 26, doorY + 20, 7, 3);
+  }
+
+  if (plot.building.type === 'spice') {
+    cx.fillStyle = '#d9b26a';
+    cx.beginPath();
+    cx.ellipse(bx + 18, by + bh - 3, 7, 4.5, 0, 0, Math.PI * 2);
+    cx.fill();
+    cx.strokeStyle = 'rgba(90,60,20,0.5)';
+    cx.lineWidth = 1;
+    cx.beginPath();
+    cx.moveTo(bx + 11, by + bh - 7.5);
+    cx.lineTo(bx + 25, by + bh - 7.5);
+    cx.stroke();
+    cx.fillStyle = '#c9563c';
+    cx.beginPath();
+    cx.ellipse(bx + 30, by + bh - 2, 6, 4, 0, 0, Math.PI * 2);
+    cx.fill();
+    cx.strokeStyle = 'rgba(90,60,20,0.5)';
+    cx.beginPath();
+    cx.moveTo(bx + 24, by + bh - 6);
+    cx.lineTo(bx + 36, by + bh - 6);
+    cx.stroke();
+  }
+
   if (plot.building.serving) {
     var frac = 1 - plot.building.serveTimer / def.service;
     cx.beginPath();
@@ -455,6 +626,7 @@ function drawBuilding(plot) {
 
 function drawCustomer(c) {
   var bob = Math.sin(c.bobPhase) * 1.6;
+  var capCols = ['#ffffff', '#f3e2c7', '#d9c9a3'];
 
   cx.beginPath();
   cx.ellipse(c.x, c.y + 12, 9, 3.5, 0, 0, Math.PI * 2);
@@ -473,7 +645,7 @@ function drawCustomer(c) {
   if ((c.patience * 7) % 2 < 1) {
     cx.beginPath();
     cx.arc(c.x, c.y - 12 + bob, 7, Math.PI, 0, true);
-    cx.fillStyle = '#ffffff';
+    cx.fillStyle = capCols[Math.floor(c.patience * 7) % 3];
     cx.fill();
   }
 
